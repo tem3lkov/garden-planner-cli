@@ -10,4 +10,13 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+add_library(garden_core
+    src/Validation.cpp
+    src/Circle.cpp
+    src/Hexagon.cpp
+    src/Triangle.cpp
+)
+target_include_directories(garden_core PUBLIC src)
+
 add_executable(garden src/main.cpp)
+target_link_libraries(garden PRIVATE garden_core)
