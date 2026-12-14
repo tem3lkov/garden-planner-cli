@@ -15,6 +15,8 @@ add_library(garden_core
     src/Circle.cpp
     src/Hexagon.cpp
     src/Triangle.cpp
+    src/Garden.cpp
+    src/Planner.cpp
 )
 target_include_directories(garden_core PUBLIC src)
 
