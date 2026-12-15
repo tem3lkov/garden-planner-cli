@@ -7,14 +7,14 @@
 // Small tolerance for rounding, so 380 / 76 gives 5 and not 4.999...
 constexpr double EPS = 1e-9;
 
-PlantingPlan Planner::plan(const Garden &garden, const Shape &shape, bool staggered)
+PlantingPlan Planner::plan(const Garden &garden, const Shape &shape, bool staggered, bool distribute)
 {
     if (staggered && !shape.supportsStaggeredRows())
         throw std::invalid_argument("The alternative arrangement is only allowed for circles.");
 
     PlantingPlan result;
-    result.centers = staggered ? staggeredLayout(garden, shape.boxWidth())
-                               : gridLayout(garden, shape);
+    result.centers = staggered ? staggeredLayout(garden, shape.boxWidth(), distribute)
+                               : gridLayout(garden, shape, distribute);
 
     const double covered = static_cast<double>(result.centers.size()) * shape.area();
     result.coveragePercent = covered / garden.area() * 100.0;
@@ -32,14 +32,28 @@ std::size_t Planner::fitCount(double length, double item, double pitch)
     return static_cast<std::size_t>(count);
 }
 
-std::vector<double> Planner::positions(double length, double item, double pitch)
+std::vector<double> Planner::positions(double length, double item, double pitch, bool distribute)
 {
     const std::size_t count = fitCount(length, item, pitch);
     std::vector<double> result;
     result.reserve(count);
 
+    if (count == 0)
+        return result;
+
+    if (distribute && count == 1)
+    {
+        // A single item cannot touch both borders - put it in the middle.
+        result.push_back((length - item) / 2.0);
+        return result;
+    }
+
+    // Spread the free space evenly: the first item touches the start,
+    // the last one touches the end. The new step is never smaller than the old one.
+    const double step = distribute ? (length - item) / static_cast<double>(count - 1) : pitch;
+
     for (std::size_t i = 0; i < count; i++)
-        result.push_back(static_cast<double>(i) * pitch);
+        result.push_back(static_cast<double>(i) * step);
 
     return result;
 }
@@ -52,13 +66,13 @@ void Planner::checkLimit(double count)
 }
 
 // Grid of boxes - the same code works for all three shapes.
-std::vector<Point> Planner::gridLayout(const Garden &garden, const Shape &shape)
+std::vector<Point> Planner::gridLayout(const Garden& garden, const Shape& shape, bool distribute)
 {
     const double w = shape.boxWidth();
     const double h = shape.boxHeight();
 
-    const std::vector<double> columnLefts = positions(garden.getWidth(), w, w);
-    const std::vector<double> rowBottoms = positions(garden.getHeight(), h, h);
+    const std::vector<double> columnLefts = positions(garden.getWidth(), w, w, distribute);
+    const std::vector<double> rowBottoms = positions(garden.getHeight(), h, h, distribute);
     checkLimit(static_cast<double>(columnLefts.size()) * static_cast<double>(rowBottoms.size()));
 
     const Point offset = shape.centerInBox();
@@ -74,12 +88,14 @@ std::vector<Point> Planner::gridLayout(const Garden &garden, const Shape &shape)
 
 // Alternative arrangement for circles, every odd row is moved
 // right by r, so its circles drop into the gaps of the row below.
-std::vector<Point> Planner::staggeredLayout(const Garden &garden, double d)
+// With 'distribute' only the rows are spread (top to bottom). Inside a row the
+// circles stay d apart, otherwise they would not sit exactly over the gaps below.
+std::vector<Point> Planner::staggeredLayout(const Garden& garden, double d, bool distribute)
 {
     const double r = d / 2.0;
     const double rowStep = d * std::sqrt(3.0) / 2.0; // rows sink into each other, so less than d
 
-    const std::vector<double> rowBottoms = positions(garden.getHeight(), d, rowStep);
+    const std::vector<double> rowBottoms = positions(garden.getHeight(), d, rowStep, distribute);
 
     // The odd row starts r later, so it may fit one circle less.
     const std::size_t evenRowCount = fitCount(garden.getWidth(), d, d);
@@ -89,15 +105,13 @@ std::vector<Point> Planner::staggeredLayout(const Garden &garden, double d)
     std::vector<Point> centers;
     centers.reserve(rowBottoms.size() * evenRowCount);
 
-    for (std::size_t row = 0; row < rowBottoms.size(); row++)
-    {
+    for (std::size_t row = 0; row < rowBottoms.size(); row++) {
         const bool isOddRow = (row % 2 == 1);
         const std::size_t count = isOddRow ? oddRowCount : evenRowCount;
         const double firstCenterX = isOddRow ? d : r; // r + r = d for an odd row
         const double centerY = rowBottoms[row] + r;
 
-        for (std::size_t col = 0; col < count; col++)
-        {
+        for (std::size_t col = 0; col < count; col++) {
             const double centerX = firstCenterX + static_cast<double>(col) * d;
             centers.push_back({centerX, centerY});
         }

@@ -238,3 +238,55 @@ TEST_CASE("Staggered arrangement is only for circles")
     REQUIRE_THROWS(Planner::plan(g, Hexagon(10), true));
     REQUIRE_THROWS(Planner::plan(g, Triangle(10), true));
 }
+
+TEST_CASE("Even distribution")
+{
+    const Garden g(500, 440);
+    const Circle c(76); // 6 x 5, free space on the right and at the top
+    const PlantingPlan p = Planner::plan(g, c, false, true);
+
+    REQUIRE(p.centers.size() == 30);
+    REQUIRE(p.centers.front().x == Approx(38));
+    REQUIRE(p.centers.front().y == Approx(38));
+    REQUIRE(p.centers.back().x == Approx(500 - 38));
+    REQUIRE(p.centers.back().y == Approx(440 - 38));
+    REQUIRE(p.centers[1].x - p.centers[0].x == Approx(p.centers[5].x - p.centers[4].x)); // equal gaps
+    REQUIRE(allInside(g, c, p));
+    REQUIRE(noCircleOverlap(76, p));
+
+    // Only one plant fits vertically -> it is centered.
+    const PlantingPlan single = Planner::plan(Garden(100, 50), Circle(40), false, true);
+    REQUIRE(single.centers.size() == 2);
+    REQUIRE(single.centers[0].y == Approx(25));
+}
+
+TEST_CASE("Even distribution never loses plants")
+{
+    const Garden g(380, 250);
+
+    // Staggered + distributed: same number of circles, spread only top to bottom.
+    const PlantingPlan tight = Planner::plan(g, Circle(50), true, false);
+    const PlantingPlan spread = Planner::plan(g, Circle(50), true, true);
+    REQUIRE(tight.centers.size() == 35);
+    REQUIRE(spread.centers.size() == 35);
+    REQUIRE(allInside(g, Circle(50), spread));
+    REQUIRE(noCircleOverlap(50, spread));
+    REQUIRE(spread.centers.front().y == Approx(25));      // first row touches the bottom
+    REQUIRE(spread.centers.back().y == Approx(250 - 25)); // last row touches the top
+
+    for (double size : {7.0, 33.0, 61.5, 120.0})
+    {
+        const Circle c(size);
+        const Hexagon hx(size);
+        const Triangle t(size);
+
+        REQUIRE(Planner::plan(g, c, false, true).centers.size() == Planner::plan(g, c).centers.size());
+        REQUIRE(Planner::plan(g, c, true, true).centers.size() ==
+                Planner::plan(g, c, true, false).centers.size());
+        REQUIRE(noCircleOverlap(size, Planner::plan(g, c, true, true)));
+        REQUIRE(Planner::plan(g, hx, false, true).centers.size() == Planner::plan(g, hx).centers.size());
+        REQUIRE(noBoxOverlap(hx, Planner::plan(g, hx, false, true)));
+        REQUIRE(Planner::plan(g, t, false, true).centers.size() == Planner::plan(g, t).centers.size());
+        REQUIRE(allInside(g, t, Planner::plan(g, t, false, true)));
+    }
+}
