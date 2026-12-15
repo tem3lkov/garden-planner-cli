@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 // Point in the garden coordinate system.
 // Origin is bottom-left corner. Units are centimetres.

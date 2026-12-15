@@ -4,7 +4,7 @@
 #include <cmath>
 
 Hexagon::Hexagon(double side)
-: side(requireSize(side, "Hexagon side")) 
+    : side(requireSize(side, "Hexagon side"))
 {
 }
 

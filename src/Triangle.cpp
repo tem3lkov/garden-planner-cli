@@ -4,7 +4,7 @@
 #include <cmath>
 
 Triangle::Triangle(double side)
-: side(requireSize(side, "Triangle side"))
+    : side(requireSize(side, "Triangle side"))
 {
 }
 
@@ -22,7 +22,7 @@ double Triangle::boxHeight() const
 }
 
 // Centre = (a / 2, h / 3).
-// From: the medians cross at h / 3 above the base, not in the middle.
+// Why: the medians cross at h / 3 above the base, not in the middle.
 Point Triangle::centerInBox() const
 {
     return {this->side / 2.0, boxHeight() / 3.0};

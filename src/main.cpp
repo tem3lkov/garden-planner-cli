@@ -13,7 +13,7 @@ int main()
     std::cout << "Plants: " << plan.centers.size() << std::endl;
     std::cout << "Coverage: " << plan.coveragePercent << "%" << std::endl;
 
-    for (const Point& c : plan.centers)
+    for (const Point &c : plan.centers)
         std::cout << "(" << c.x << ", " << c.y << ")" << std::endl;
 
     return 0;
