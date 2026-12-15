@@ -41,7 +41,7 @@ std::vector<double> Planner::positions(double length, double item, double pitch)
 void Planner::checkLimit(double count)
 {
     if (count > static_cast<double>(Planner::MAX_PLANTS))
-        throw std::length_error("Too many plants(limit is " + 
+        throw std::length_error("Too many plants (limit is " +
                                 std::to_string(Planner::MAX_PLANTS) +
                                 "). Use a bigger plant or a smaller garden.");
 }
