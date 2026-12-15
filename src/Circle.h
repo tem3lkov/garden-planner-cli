@@ -14,6 +14,8 @@ public:
     double boxHeight() const override { return this->diameter; }
     Point centerInBox() const override;
 
+    bool supportsStaggeredRows() const override { return true; }
+    
 private:
     double diameter;
 };

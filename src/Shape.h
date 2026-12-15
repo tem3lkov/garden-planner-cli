@@ -17,4 +17,6 @@ public:
 
     // Geometric center relative to the bottom-left corner of the box
     virtual Point centerInBox() const = 0;
+
+    virtual bool supportsStaggeredRows() const { return false; }
 };

@@ -13,14 +13,13 @@
 // Small tolerance for rounding errors with decimals
 const double EPS = 1e-7;
 
-// Helper checks. They return true if the rule holds for EVERY plant.
-
 // Rule: no plant sticks out of the garden.
-bool allInside(const Garden& garden, const Shape& shape, const PlantingPlan& plan)
+bool allInside(const Garden &garden, const Shape &shape, const PlantingPlan &plan)
 {
     const Point offset = shape.centerInBox();
 
-    for (const Point& center : plan.centers) {
+    for (const Point &center : plan.centers)
+    {
         // Bottom-left corner of this plant's box.
         const double left = center.x - offset.x;
         const double bottom = center.y - offset.y;
@@ -38,10 +37,11 @@ bool allInside(const Garden& garden, const Shape& shape, const PlantingPlan& pla
 
 // Rule: the boxes of two plants never overlap.
 // Two boxes overlap only if they are too close both horizontally and vertically.
-bool noBoxOverlap(const Shape& shape, const PlantingPlan& plan)
+bool noBoxOverlap(const Shape &shape, const PlantingPlan &plan)
 {
     for (std::size_t i = 0; i < plan.centers.size(); i++)
-        for (std::size_t j = i + 1; j < plan.centers.size(); j++) {
+        for (std::size_t j = i + 1; j < plan.centers.size(); j++)
+        {
             const double dx = std::fabs(plan.centers[i].x - plan.centers[j].x);
             const double dy = std::fabs(plan.centers[i].y - plan.centers[j].y);
 
@@ -52,10 +52,11 @@ bool noBoxOverlap(const Shape& shape, const PlantingPlan& plan)
 }
 
 // Rule: two circles never overlap (their centers are at least d apart).
-bool noCircleOverlap(double diameter, const PlantingPlan& plan)
+bool noCircleOverlap(double diameter, const PlantingPlan &plan)
 {
     for (std::size_t i = 0; i < plan.centers.size(); i++)
-        for (std::size_t j = i + 1; j < plan.centers.size(); j++) {
+        for (std::size_t j = i + 1; j < plan.centers.size(); j++)
+        {
             const double dx = plan.centers[i].x - plan.centers[j].x;
             const double dy = plan.centers[i].y - plan.centers[j].y;
             const double distance = std::sqrt(dx * dx + dy * dy);
@@ -71,11 +72,11 @@ bool noCircleOverlap(double diameter, const PlantingPlan& plan)
 TEST_CASE("fitCount: how many plants fit in one row")
 {
     REQUIRE(Planner::fitCount(380, 76, 76) == 5); // 5 * 76 = 380, exact fit
-    REQUIRE(Planner::fitCount(400, 76, 76) == 5); // 24 cm are left over
+    REQUIRE(Planner::fitCount(400, 76, 76) == 5); // 20 cm are left over
     REQUIRE(Planner::fitCount(3, 3, 3) == 1);     // exactly one
     REQUIRE(Planner::fitCount(2, 3, 3) == 0);     // the plant is bigger than the row
 
-    // 0.3 / 0.1 is 2.9999999... for the computer - EPS makes it 3.
+    // 0.3 / 0.1 gives 2.9999999..., EPS turns it into 3.
     REQUIRE(Planner::fitCount(0.3, 0.1, 0.1) == 3);
 }
 
@@ -205,4 +206,35 @@ TEST_CASE("Invalid sizes are rejected")
     REQUIRE_THROWS(Circle(0));
     REQUIRE_THROWS(Hexagon(-3));
     REQUIRE_THROWS(Triangle(std::nan("")));
+}
+
+TEST_CASE("Staggered circles")
+{
+    // 4 rows fit staggered (row pitch 43.3) where only 3 fit in the grid.
+    const Garden g(380, 180);
+    const Circle c(50);
+    const PlantingPlan grid = Planner::plan(g, c);
+    const PlantingPlan staggered = Planner::plan(g, c, true);
+
+    REQUIRE(grid.centers.size() == 7 * 3);
+    REQUIRE(staggered.centers.size() == 4 * 7); // 380 has room for 7 in the shifted row too
+    REQUIRE(staggered.coveragePercent > grid.coveragePercent);
+    REQUIRE(allInside(g, c, staggered));
+    REQUIRE(noCircleOverlap(50, staggered));
+    REQUIRE(staggered.centers[7].x - staggered.centers[0].x == Approx(25)); // shifted by d/2
+
+    // Narrower garden: the shifted row has one circle less.
+    const PlantingPlan narrow = Planner::plan(Garden(360, 180), c, true);
+    REQUIRE(narrow.centers.size() == 7 + 6 + 7 + 6);
+    REQUIRE(noCircleOverlap(50, narrow));
+
+    // Staggered is not always better: 14 plants against 15.
+    REQUIRE(Planner::plan(Garden(380, 250), Circle(76), true).centers.size() == 14);
+}
+
+TEST_CASE("Staggered arrangement is only for circles")
+{
+    const Garden g(100, 100);
+    REQUIRE_THROWS(Planner::plan(g, Hexagon(10), true));
+    REQUIRE_THROWS(Planner::plan(g, Triangle(10), true));
 }

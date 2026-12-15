@@ -18,7 +18,8 @@ public:
     // Upper limit so a tiny plant in a huge garden cannot exhaust the memory.
     static constexpr std::size_t MAX_PLANTS = 1000000;
 
-    static PlantingPlan plan(const Garden &garden, const Shape &shape);
+    static PlantingPlan plan(const Garden &garden, const Shape &shape,
+                             bool staggered = false);
 
     // How many items of size item, placed every pitch, fit in length.
     static std::size_t fitCount(double length, double item, double pitch);
@@ -29,4 +30,5 @@ public:
 private:
     static void checkLimit(double count);
     static std::vector<Point> gridLayout(const Garden &garden, const Shape &shape);
+    static std::vector<Point> staggeredLayout(const Garden& garden, double diameter);
 };
