@@ -22,3 +22,8 @@ target_include_directories(garden_core PUBLIC src)
 
 add_executable(garden src/main.cpp)
 target_link_libraries(garden PRIVATE garden_core)
+
+enable_testing()
+add_executable(garden_tests tests/tests.cpp)
+target_link_libraries(garden_tests PRIVATE garden_core)
+add_test(NAME garden_tests COMMAND garden_tests)
