@@ -82,8 +82,16 @@ std::string readFile(const std::string& path)
     return content.str();
 }
 
-// One axis: how many plants fit and where they start
+// Counts how many times 'part' appears in 'text'.
+std::size_t countOf(const std::string& text, const std::string& part)
+{
+    std::size_t count = 0;
+    for (std::size_t pos = text.find(part); pos != std::string::npos; pos = text.find(part, pos + 1))
+        count++;
+    return count;
+}
 
+// One axis: how many plants fit and where they start
 TEST_CASE("fitCount: how many plants fit in one row")
 {
     REQUIRE(Planner::fitCount(380, 76, 76) == 5); // 5 * 76 = 380, exact fit
@@ -426,4 +434,25 @@ TEST_CASE("save writes the same text as calculate")
     REQUIRE(readFile("test_results.txt") == onScreen);
 
     std::remove("test_results.txt");
+}
+
+TEST_CASE("draw writes an SVG picture with one shape per plant")
+{
+    std::istringstream in;
+    std::ostringstream out;
+    CommandHandler h(in, out);
+
+    h.execute("garden 380 250");
+    h.execute("plant circle 76");
+    h.execute("draw test_circles.svg");
+    const std::string circles = readFile("test_circles.svg");
+    REQUIRE(circles.find("<svg") == 0);           // starts as an SVG file
+    REQUIRE(countOf(circles, "<circle") == 15);   // one circle per plant
+
+    h.execute("plant hexagon 30");
+    h.execute("draw test_hexagons.svg");
+    REQUIRE(countOf(readFile("test_hexagons.svg"), "<polygon") == 24);
+
+    std::remove("test_circles.svg");
+    std::remove("test_hexagons.svg");
 }

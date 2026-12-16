@@ -2,6 +2,7 @@
 #include "Validation.h"
 
 #include <cmath>
+#include <sstream>
 
 Triangle::Triangle(double side)
     : side(requireSize(side, "Triangle side"))
@@ -26,4 +27,17 @@ double Triangle::boxHeight() const
 Point Triangle::centerInBox() const
 {
     return {this->side / 2.0, boxHeight() / 3.0};
+}
+
+std::string Triangle::toSvg(Point c) const
+{
+    const double h = boxHeight();
+    const double baseY = c.y - h / 3.0;
+
+    std::ostringstream out;
+    out << "<polygon points=\""
+        << c.x - this->side / 2 << ',' << baseY << ' '
+        << c.x + this->side / 2 << ',' << baseY << ' '
+        << c.x << ',' << baseY + h << "\"/>";
+    return out.str();
 }

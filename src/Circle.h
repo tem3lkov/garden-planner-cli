@@ -15,7 +15,8 @@ public:
     Point centerInBox() const override;
 
     bool supportsStaggeredRows() const override { return true; }
-    
+    std::string toSvg(Point center) const override;
+
 private:
     double diameter;
 };

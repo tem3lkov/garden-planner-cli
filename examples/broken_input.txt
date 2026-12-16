@@ -1,4 +1,5 @@
-# Every line below is wrong on purpose - the program must survive all of them.
+# Example script: garden < examples/broken_input.txt
+# Every line below is wrong on purpose
 calculate
 garden
 garden 10

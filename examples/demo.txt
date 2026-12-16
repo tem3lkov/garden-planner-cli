@@ -4,9 +4,17 @@ plant circle 76
 calculate
 alternative on
 calculate
+garden 380 180
+plant circle 50
+alternative off
+calculate
+alternative on
+calculate
 plant hexagon 30
 alternative off
 distribute on
 calculate
 save results.txt
+plant triangle 50
+draw triangles.svg
 exit

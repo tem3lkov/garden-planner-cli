@@ -2,6 +2,7 @@
 #include "Validation.h"
 
 #include <cmath>
+#include <sstream>
 
 Hexagon::Hexagon(double side)
     : side(requireSize(side, "Hexagon side"))
@@ -34,4 +35,21 @@ double Hexagon::boxHeight() const
 Point Hexagon::centerInBox() const
 {
     return {boxWidth() / 2.0, boxHeight() / 2.0};
+}
+
+std::string Hexagon::toSvg(Point c) const
+{
+    const double a = this->side;
+    const double h = boxHeight() / 2.0; // apothem
+    const Point vertices[6] = {
+        {c.x + a, c.y},     {c.x + a / 2, c.y + h}, {c.x - a / 2, c.y + h},
+        {c.x - a, c.y},     {c.x - a / 2, c.y - h}, {c.x + a / 2, c.y - h},
+    };
+
+    std::ostringstream out;
+    out << "<polygon points=\"";
+    for (const Point& v : vertices)
+        out << v.x << ',' << v.y << ' ';
+    out << "\"/>";
+    return out.str();
 }

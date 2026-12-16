@@ -19,7 +19,8 @@ CommandHandler::CommandHandler(std::istream &in, std::ostream &out)
         {"distribute", {1, "distribute <on|off>", "spread the plants to touch the borders (Fig. 4)"}},
         {"show", {0, "show", "print the current settings"}},
         {"calculate", {0, "calculate", "print count, centers and covered area"}},
-        {"save",        {1, "save <file>", "write the results to a text file"}},
+        {"save", {1, "save <file>", "write the results to a text file"}},
+        {"draw", {1, "draw <file.svg>", "write a picture of the garden (open it in a browser)"}},
         {"help", {0, "help", "list the commands"}},
         {"exit", {0, "exit", "quit the program"}},
     };
@@ -90,6 +91,8 @@ void CommandHandler::dispatch(const std::string &name, const Args &args)
         calculate(args);
     else if (name == "save")
         save(args);
+    else if (name == "draw")
+        draw(args);
     else if (name == "help")
         help(args);
     else if (name == "exit")
@@ -156,13 +159,22 @@ void CommandHandler::calculate(const Args &)
     printText(this->out, *this->garden, *this->shape, this->staggered, this->distribute, plan);
 }
 
-void CommandHandler::save(const Args& args)
+void CommandHandler::save(const Args &args)
 {
     const PlantingPlan plan = makePlan();
     std::ostringstream text;
     printText(text, *this->garden, *this->shape, this->staggered, this->distribute, plan);
     writeFile(args[0], text.str());
     this->out << "Results saved to " << args[0] << ".\n";
+}
+
+void CommandHandler::draw(const Args &args)
+{
+    const PlantingPlan plan = makePlan();
+    std::ostringstream svg;
+    printSvg(svg, *this->garden, *this->shape, plan);
+    writeFile(args[0], svg.str());
+    this->out << "Picture saved to " << args[0] << ".\n";
 }
 
 void CommandHandler::help(const Args &)

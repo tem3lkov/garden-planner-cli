@@ -13,6 +13,7 @@ public:
     double boxWidth() const override { return this->side; }
     double boxHeight() const override;
     Point centerInBox() const override;
+    std::string toSvg(Point center) const override;
 
 private:
     double side;

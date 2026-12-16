@@ -19,4 +19,5 @@ public:
     virtual Point centerInBox() const = 0;
 
     virtual bool supportsStaggeredRows() const { return false; }
+    virtual std::string toSvg(Point center) const = 0;
 };
