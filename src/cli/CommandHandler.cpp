@@ -146,9 +146,9 @@ void CommandHandler::show(const Args &)
 PlantingPlan CommandHandler::makePlan() const
 {
     if (!this->garden)
-        throw std::logic_error("Set the garden first: garden <width> <height>");
+        throw std::runtime_error("Set the garden first: garden <width> <height>");
     if (!this->shape)
-        throw std::logic_error("Set the plant first: plant <circle|hexagon|triangle> <size>");
+        throw std::runtime_error("Set the plant first: plant <circle|hexagon|triangle> <size>");
 
     return Planner::plan(*this->garden, *this->shape, this->staggered, this->distribute);
 }
