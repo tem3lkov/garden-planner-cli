@@ -11,19 +11,23 @@ else()
 endif()
 
 add_library(garden_core
-    src/Validation.cpp
-    src/Circle.cpp
-    src/Hexagon.cpp
-    src/Triangle.cpp
-    src/Garden.cpp
-    src/Planner.cpp
-    src/ShapeFactory.cpp
-    src/InputParser.cpp
-    src/Report.cpp
-    src/CommandHandler.cpp
-    src/FileWriter.cpp
+    src/shapes/Validation.cpp
+    src/shapes/Circle.cpp
+    src/shapes/Hexagon.cpp
+    src/shapes/Triangle.cpp
+    src/shapes/ShapeFactory.cpp
+
+    src/planning/Garden.cpp
+    src/planning/Planner.cpp
+
+    src/cli/InputParser.cpp
+    src/cli/Report.cpp
+    src/cli/FileWriter.cpp
+    src/cli/CommandHandler.cpp
 )
-target_include_directories(garden_core PUBLIC src)
+
+target_include_directories(garden_core PUBLIC src/shapes src/planning src/cli)
+
 
 add_executable(garden src/main.cpp)
 target_link_libraries(garden PRIVATE garden_core)
