@@ -17,6 +17,10 @@ add_library(garden_core
     src/Triangle.cpp
     src/Garden.cpp
     src/Planner.cpp
+    src/ShapeFactory.cpp
+    src/InputParser.cpp
+    src/Report.cpp
+    src/CommandHandler.cpp
 )
 target_include_directories(garden_core PUBLIC src)
 

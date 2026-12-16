@@ -1,0 +1,158 @@
+#include "CommandHandler.h"
+#include "InputParser.h"
+#include "Report.h"
+#include "ShapeFactory.h"
+
+#include <iostream>
+#include <stdexcept>
+#include <iomanip>
+
+CommandHandler::CommandHandler(std::istream &in, std::ostream &out)
+    : in(in), out(out)
+{
+    this->commands = {
+        {"garden", {2, "garden <width> <height>", "set the garden size in cm"}},
+        {"plant", {2, "plant <circle|hexagon|triangle> <size>", "circle: diameter, others: side (cm)"}},
+        {"alternative", {1, "alternative <on|off>", "staggered rows, circles only (Fig. 1b)"}},
+        {"distribute", {1, "distribute <on|off>", "spread the plants to touch the borders (Fig. 4)"}},
+        {"show", {0, "show", "print the current settings"}},
+        {"calculate", {0, "calculate", "print count, centers and covered area"}},
+        {"help", {0, "help", "list the commands"}},
+        {"exit", {0, "exit", "quit the program"}},
+    };
+}
+
+void CommandHandler::run()
+{
+    this->out << "Garden planner. Units are centimetres. Type 'help' for the commands.\n";
+
+    std::string line;
+    while (this->running)
+    {
+        this->out << "> " << std::flush;
+        if (!std::getline(this->in, line))
+            break;
+
+        try
+        {
+            execute(line);
+        }
+        catch (const std::exception &e)
+        {
+            this->out << "Error: " << e.what() << '\n';
+        }
+        catch (...)
+        {
+            this->out << "Error: unexpected problem.\n";
+        }
+    }
+}
+
+void CommandHandler::execute(const std::string &line)
+{
+    Args tokens = tokenize(line);
+    if (tokens.empty() || tokens[0][0] == '#')
+        return;
+
+    const auto it = this->commands.find(tokens[0]);
+    if (it == this->commands.end())
+        throw std::invalid_argument("Unknown command '" + shorten(tokens[0]) + "'. Type 'help'.");
+
+    const Command &command = it->second;
+    const std::string name = tokens[0];
+    tokens.erase(tokens.begin());
+
+    if (tokens.size() != command.argCount)
+        throw std::invalid_argument("Wrong number of arguments. Usage: " + command.usage);
+
+    dispatch(name, tokens);
+}
+
+void CommandHandler::dispatch(const std::string &name, const Args &args)
+{
+    if (name == "garden")
+        setGarden(args);
+    else if (name == "plant")
+        setPlant(args);
+    else if (name == "alternative")
+        setAlternative(args);
+    else if (name == "distribute")
+        setDistribute(args);
+    else if (name == "show")
+        show(args);
+    else if (name == "calculate")
+        calculate(args);
+    else if (name == "help")
+        help(args);
+    else if (name == "exit")
+        quit(args);
+}
+
+void CommandHandler::setGarden(const Args &args)
+{
+    const double width = parseNumber(args[0], "Width");
+    const double height = parseNumber(args[1], "Height");
+
+    this->garden = std::make_unique<Garden>(width, height);
+    this->out << "Garden set.\n";
+}
+
+void CommandHandler::setPlant(const Args &args)
+{
+    const double size = parseNumber(args[1], "Size");
+    this->shape = makeShape(args[0], size);
+    this->out << "Plant set.\n";
+}
+
+void CommandHandler::setAlternative(const Args &args)
+{
+    this->staggered = parseOnOff(args[0]);
+    this->out << "Alternative arrangement " << args[0] << ".\n";
+}
+
+void CommandHandler::setDistribute(const Args &args)
+{
+    this->distribute = parseOnOff(args[0]);
+    this->out << "Even distribution " << args[0] << ".\n";
+}
+
+void CommandHandler::show(const Args &)
+{
+    this->out << "Garden: ";
+    if (this->garden)
+        this->out << std::fixed << std::setprecision(2)
+                  << garden->getWidth() << " x " << this->garden->getHeight() << " cm\n";
+    else
+        this->out << "not set\n";
+
+    this->out << "Plant: " << (this->shape ? this->shape->name() : "not set") << '\n'
+              << "Alternative: " << (this->staggered ? "on" : "off") << '\n'
+              << "Distribute: " << (this->distribute ? "on" : "off") << '\n';
+}
+
+PlantingPlan CommandHandler::makePlan() const
+{
+    if (!this->garden)
+        throw std::logic_error("Set the garden first: garden <width> <height>");
+    if (!this->shape)
+        throw std::logic_error("Set the plant first: plant <circle|hexagon|triangle> <size>");
+
+    return Planner::plan(*this->garden, *this->shape, this->staggered, this->distribute);
+}
+
+void CommandHandler::calculate(const Args &)
+{
+    const PlantingPlan plan = makePlan();
+    printText(this->out, *this->garden, *this->shape, this->staggered, this->distribute, plan);
+}
+
+void CommandHandler::help(const Args &)
+{
+    for (const auto &entry : this->commands)
+        this->out << "  " << entry.second.usage << "\n      " << entry.second.description << '\n';
+}
+
+void CommandHandler::quit(const Args &)
+{
+    this->running = false;
+}
