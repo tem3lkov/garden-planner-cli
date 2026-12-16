@@ -200,7 +200,7 @@ TEST_CASE("Even distribution never loses plants")
 {
     const Garden g(380, 250);
 
-    // Staggered + distributed: same number of circles, spread only top to bottom.
+        // Staggered + distributed: same number of circles, spread to the borders.
     const PlantingPlan tight = Planner::plan(g, Circle(50), true, false);
     const PlantingPlan spread = Planner::plan(g, Circle(50), true, true);
     REQUIRE(tight.centers.size() == 35);

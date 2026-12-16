@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <string>
 
-// Small tolerance for rounding, so 380 / 76 gives 5 and not 4.999...
+// Small tolerance for rounding, so 0.3 / 0.1 gives 3 and not 2.999...
 constexpr double EPS = 1e-9;
 
 PlantingPlan Planner::plan(const Garden &garden, const Shape &shape, bool staggered, bool distribute)
