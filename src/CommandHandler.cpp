@@ -31,7 +31,10 @@ void CommandHandler::run()
     {
         this->out << "> " << std::flush;
         if (!std::getline(this->in, line))
+        {
+            this->out << '\n'; // finish the line after the "> " prompt
             break;
+        }
 
         try
         {
@@ -121,7 +124,7 @@ void CommandHandler::show(const Args &)
     this->out << "Garden: ";
     if (this->garden)
         this->out << std::fixed << std::setprecision(2)
-                  << garden->getWidth() << " x " << this->garden->getHeight() << " cm\n";
+                  << this->garden->getWidth() << " x " << this->garden->getHeight() << " cm\n";
     else
         this->out << "not set\n";
 
