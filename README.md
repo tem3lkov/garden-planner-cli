@@ -80,6 +80,8 @@ Centers (x, y):
   one plant fits in a direction, it is centered. Distribution never changes the count.
   With the alternative arrangement only the rows are spread (bottom to top); inside a row
   the circles stay next to each other, so they still sit exactly over the gaps below.
+* **Hexagons and triangles** are not nested into each other. The task marks that layout
+  as not allowed, so they use the same grid of boxes as the circles.
 * **Plant bigger than the garden** - valid input, the result is 0 plants.
 * **Limit** - at most 1 000 000 plants, otherwise an error (protects the memory).
 
@@ -92,7 +94,6 @@ src/
     Point.h               x, y
     Shape.h               abstract crown: area, bounding box, center in the box
     Circle / Hexagon / Triangle
-    ShapeFactory          creates a shape from its name
     Validation            allowed sizes (0.1 - 1e9 cm)
   planning/               the garden and the layouts
     Garden                validated garden size
@@ -100,6 +101,7 @@ src/
   cli/                    everything the user sees
     CommandHandler        command table, main loop, keeps the settings
     InputParser           strict parsing of numbers and on/off
+    ShapeFactory          creates a shape from its name
     Report                text and SVG output
     FileWriter            writes the results to a file
 tests/
