@@ -8,6 +8,7 @@
 #include "Planner.h"
 #include "Triangle.h"
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -140,6 +141,33 @@ TEST_CASE("Staggered circles in a very narrow garden")
     REQUIRE(noCircleOverlap(50, plan));
 }
 
+TEST_CASE("Staggered and distributed circles touch all four borders")
+{
+    const Garden g(420, 250);
+    const PlantingPlan plan = Planner::plan(g, Circle(76), true, true);
+
+    REQUIRE(plan.centers.size() == 15);
+    double minX = plan.centers[0].x;
+    double maxX = plan.centers[0].x;
+    for (const Point &c : plan.centers)
+    {
+        minX = std::min(minX, c.x);
+        maxX = std::max(maxX, c.x);
+    }
+    REQUIRE(minX == Approx(38));        // touches the left border
+    REQUIRE(maxX == Approx(420 - 38));  // touches the right border
+    REQUIRE(plan.centers.back().y == Approx(250 - 38)); // and the top
+    REQUIRE(allInside(g, Circle(76), plan));
+    REQUIRE(noCircleOverlap(76, plan));
+}
+
+TEST_CASE("Staggered and distributed in a very narrow garden: one centered column")
+{
+    const PlantingPlan plan = Planner::plan(Garden(70, 200), Circle(50), true, true);
+    REQUIRE(plan.centers.size() == 4);
+    REQUIRE(plan.centers[0].x == Approx(35));
+}
+
 TEST_CASE("Staggered arrangement is only for circles")
 {
     const Garden g(100, 100);
@@ -198,4 +226,12 @@ TEST_CASE("Even distribution never loses plants")
         REQUIRE(Planner::plan(g, t, false, true).centers.size() == Planner::plan(g, t).centers.size());
         REQUIRE(allInside(g, t, Planner::plan(g, t, false, true)));
     }
+}
+
+TEST_CASE("Staggered and distributed with a single circle is centered, not NaN")
+{
+    const PlantingPlan plan = Planner::plan(Garden(90, 60), Circle(50), true, true);
+    REQUIRE(plan.centers.size() == 1);
+    REQUIRE(plan.centers[0].x == Approx(45));
+    REQUIRE(plan.centers[0].y == Approx(30));
 }

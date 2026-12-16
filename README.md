@@ -78,8 +78,8 @@ Centers (x, y):
   d = 76 it gives 14 plants against 15 in the grid. The program does what the user chose.
 * **Even distribution** - the free space is shared equally between the plants. If only
   one plant fits in a direction, it is centered. Distribution never changes the count.
-  With the alternative arrangement only the rows are spread (bottom to top); inside a row
-  the circles stay next to each other, so they still sit exactly over the gaps below.
+  With the alternative arrangement the step inside a row grows to `s`, and every
+  second row is shifted by `s / 2`, so its circles still sit over the gaps below.
 * **Hexagons and triangles** are not nested into each other. The task marks that layout
   as not allowed, so they use the same grid of boxes as the circles.
 * **Plant bigger than the garden** - valid input, the result is 0 plants.

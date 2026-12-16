@@ -88,8 +88,8 @@ std::vector<Point> Planner::gridLayout(const Garden &garden, const Shape &shape,
 
 // Alternative arrangement for circles, every odd row is moved
 // right by r, so its circles drop into the gaps of the row below.
-// With 'distribute' only the rows are spread (bottom to top). Inside a row the
-// circles stay d apart, otherwise they would not sit exactly over the gaps below.
+// With 'distribute' the rows are spread bottom to top, and the circles in a row
+// are spread with a bigger step s. The odd rows move by s / 2, so they still sit over the gaps.
 std::vector<Point> Planner::staggeredLayout(const Garden &garden, double d, bool distribute)
 {
     const double r = d / 2.0;
@@ -105,6 +105,20 @@ std::vector<Point> Planner::staggeredLayout(const Garden &garden, double d, bool
     const std::vector<double> rowBottoms = positions(garden.getHeight(), d, rowStep, distribute);
     checkLimit(static_cast<double>(rowBottoms.size()) * static_cast<double>(evenRowCount));
 
+    // Step inside a row: d, or bigger with 'distribute' so the rows reach the right border.
+    // When the odd row has one circle less (or there is no odd row), the even row
+    // touches both borders. Otherwise the even row touches the left border and the odd row the right one.
+    const double freeWidth = garden.getWidth() - d;
+    const bool evenRowSpansWidth = oddRowCount < evenRowCount || rowBottoms.size() == 1;
+    double step = d;
+    double firstCenterX = r;
+    if (distribute && canShift && evenRowSpansWidth && evenRowCount > 1)
+        step = freeWidth / static_cast<double>(evenRowCount - 1);
+    else if (distribute && canShift && !evenRowSpansWidth)
+        step = freeWidth / (static_cast<double>(evenRowCount) - 0.5);
+    else if (distribute)
+        firstCenterX = garden.getWidth() / 2.0; // one circle per row, center it like the grid
+
     std::vector<Point> centers;
     centers.reserve(rowBottoms.size() * evenRowCount);
 
@@ -112,12 +126,12 @@ std::vector<Point> Planner::staggeredLayout(const Garden &garden, double d, bool
     {
         const bool isOddRow = canShift && row % 2 == 1;
         const std::size_t count = isOddRow ? oddRowCount : evenRowCount;
-        const double firstCenterX = isOddRow ? d : r; // r + r = d for an odd row
+        const double rowStartX = isOddRow ? firstCenterX + step / 2.0 : firstCenterX;
         const double centerY = rowBottoms[row] + r;
 
         for (std::size_t col = 0; col < count; col++)
         {
-            const double centerX = firstCenterX + static_cast<double>(col) * d;
+            const double centerX = rowStartX + static_cast<double>(col) * step;
             centers.push_back({centerX, centerY});
         }
     }
