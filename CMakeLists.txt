@@ -33,6 +33,11 @@ add_executable(garden src/main.cpp)
 target_link_libraries(garden PRIVATE garden_core)
 
 enable_testing()
-add_executable(garden_tests tests/tests.cpp)
+add_executable(garden_tests
+    tests/main.cpp
+    tests/test_shapes.cpp
+    tests/test_planner.cpp
+    tests/test_commands.cpp
+)
 target_link_libraries(garden_tests PRIVATE garden_core)
 add_test(NAME garden_tests COMMAND garden_tests)
