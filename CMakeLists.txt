@@ -15,11 +15,11 @@ add_library(garden_core
     src/shapes/Circle.cpp
     src/shapes/Hexagon.cpp
     src/shapes/Triangle.cpp
-    src/shapes/ShapeFactory.cpp
 
     src/planning/Garden.cpp
     src/planning/Planner.cpp
 
+    src/cli/ShapeFactory.cpp
     src/cli/InputParser.cpp
     src/cli/Report.cpp
     src/cli/FileWriter.cpp
