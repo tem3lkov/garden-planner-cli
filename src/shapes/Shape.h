@@ -10,6 +10,8 @@ public:
     virtual ~Shape() = default;
 
     virtual std::string name() const = 0;
+    virtual std::string sizeName() const = 0; // "diameter" or "side"
+    virtual double size() const = 0;
     virtual double area() const = 0;
 
     virtual double boxWidth() const = 0;

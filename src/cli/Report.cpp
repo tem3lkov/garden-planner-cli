@@ -8,7 +8,7 @@ void printText(std::ostream &out, const Garden &garden, const Shape &shape,
 {
     out << std::fixed << std::setprecision(2);
     out << "Garden: " << garden.getWidth() << " x " << garden.getHeight() << " cm\n"
-        << "Plant: " << shape.name()
+        << "Plant: " << shape.name() << ", " << shape.sizeName() << ' ' << shape.size() << " cm"
         << " | alternative: " << (staggered ? "on" : "off")
         << " | distribute: " << (distribute ? "on" : "off") << '\n'
         << "Number of plants: " << plan.centers.size() << '\n'

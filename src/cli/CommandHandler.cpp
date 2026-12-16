@@ -115,11 +115,22 @@ void CommandHandler::setPlant(const Args &args)
     const double size = parseNumber(args[1], "Size");
     this->shape = makeShape(args[0], size);
     this->out << "Plant set.\n";
+
+    // The alternative arrangement is only for circles, so a new shape may switch it off.
+    if (this->staggered && !this->shape->supportsStaggeredRows())
+    {
+        this->staggered = false;
+        this->out << "Alternative arrangement turned off (circles only).\n";
+    }
 }
 
 void CommandHandler::setAlternative(const Args &args)
 {
-    this->staggered = parseOnOff(args[0]);
+    const bool on = parseOnOff(args[0]);
+    if (on && this->shape && !this->shape->supportsStaggeredRows())
+        throw std::invalid_argument("The alternative arrangement is only allowed for circles.");
+
+    this->staggered = on;
     this->out << "Alternative arrangement " << args[0] << ".\n";
 }
 
@@ -131,15 +142,20 @@ void CommandHandler::setDistribute(const Args &args)
 
 void CommandHandler::show(const Args &)
 {
-    this->out << "Garden: ";
+    this->out << std::fixed << std::setprecision(2) << "Garden: ";
     if (this->garden)
-        this->out << std::fixed << std::setprecision(2)
-                  << this->garden->getWidth() << " x " << this->garden->getHeight() << " cm\n";
+        this->out << this->garden->getWidth() << " x " << this->garden->getHeight() << " cm\n";
     else
         this->out << "not set\n";
 
-    this->out << "Plant: " << (this->shape ? this->shape->name() : "not set") << '\n'
-              << "Alternative: " << (this->staggered ? "on" : "off") << '\n'
+    this->out << "Plant: ";
+    if (this->shape)
+        this->out << this->shape->name() << ", " << this->shape->sizeName() << ' '
+                  << this->shape->size() << " cm\n";
+    else
+        this->out << "not set\n";
+
+    this->out               << "Alternative: " << (this->staggered ? "on" : "off") << '\n'
               << "Distribute: " << (this->distribute ? "on" : "off") << '\n';
 }
 

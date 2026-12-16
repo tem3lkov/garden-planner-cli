@@ -66,10 +66,23 @@ TEST_CASE("A failed command does not change the settings")
 
     // Alternative + hexagon is rejected, the settings stay usable.
     h.execute("plant hexagon 10");
-    h.execute("alternative on");
-    REQUIRE_THROWS(h.execute("calculate"));
-    h.execute("alternative off");
+    REQUIRE_THROWS(h.execute("alternative on"));
     REQUIRE_NOTHROW(h.execute("calculate"));
+}
+
+TEST_CASE("A new plant that is not a circle turns the alternative arrangement off")
+{
+    std::istringstream in;
+    std::ostringstream out;
+    CommandHandler h(in, out);
+
+    h.execute("garden 100 100");
+    h.execute("plant circle 20");
+    h.execute("alternative on");
+    h.execute("plant hexagon 10");
+    REQUIRE(out.str().find("Alternative arrangement turned off") != std::string::npos);
+    REQUIRE_NOTHROW(h.execute("calculate"));
+    REQUIRE(out.str().find("Plant: hexagon, side 10.00 cm | alternative: off") != std::string::npos);
 }
 
 TEST_CASE("Commands before the garden and the plant are set")

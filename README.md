@@ -51,7 +51,7 @@ Garden set.
 Plant set.
 > calculate
 Garden: 200.00 x 100.00 cm
-Plant: circle | alternative: off | distribute: off
+Plant: circle, diameter 50.00 cm | alternative: off | distribute: off
 Number of plants: 8
 Covered area: 78.54 %
 Centers (x, y):

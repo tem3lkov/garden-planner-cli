@@ -66,7 +66,7 @@ void Planner::checkLimit(double count)
 }
 
 // Grid of boxes - the same code works for all three shapes.
-std::vector<Point> Planner::gridLayout(const Garden& garden, const Shape& shape, bool distribute)
+std::vector<Point> Planner::gridLayout(const Garden &garden, const Shape &shape, bool distribute)
 {
     const double w = shape.boxWidth();
     const double h = shape.boxHeight();
@@ -90,7 +90,7 @@ std::vector<Point> Planner::gridLayout(const Garden& garden, const Shape& shape,
 // right by r, so its circles drop into the gaps of the row below.
 // With 'distribute' only the rows are spread (bottom to top). Inside a row the
 // circles stay d apart, otherwise they would not sit exactly over the gaps below.
-std::vector<Point> Planner::staggeredLayout(const Garden& garden, double d, bool distribute)
+std::vector<Point> Planner::staggeredLayout(const Garden &garden, double d, bool distribute)
 {
     const double r = d / 2.0;
 
@@ -108,13 +108,15 @@ std::vector<Point> Planner::staggeredLayout(const Garden& garden, double d, bool
     std::vector<Point> centers;
     centers.reserve(rowBottoms.size() * evenRowCount);
 
-    for (std::size_t row = 0; row < rowBottoms.size(); row++) {
+    for (std::size_t row = 0; row < rowBottoms.size(); row++)
+    {
         const bool isOddRow = canShift && row % 2 == 1;
         const std::size_t count = isOddRow ? oddRowCount : evenRowCount;
         const double firstCenterX = isOddRow ? d : r; // r + r = d for an odd row
         const double centerY = rowBottoms[row] + r;
 
-        for (std::size_t col = 0; col < count; col++) {
+        for (std::size_t col = 0; col < count; col++)
+        {
             const double centerX = firstCenterX + static_cast<double>(col) * d;
             centers.push_back({centerX, centerY});
         }

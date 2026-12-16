@@ -8,6 +8,8 @@ public:
     explicit Hexagon(double side);
 
     std::string name() const override { return "hexagon"; }
+    std::string sizeName() const override { return "side"; }
+    double size() const override { return this->side; }
     double area() const override;
 
     double boxWidth() const override;

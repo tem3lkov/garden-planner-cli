@@ -49,7 +49,7 @@ std::string Hexagon::toSvg(Point c) const
     std::ostringstream out;
     out.precision(10); // the default 6 digits round big coordinates
     out << "<polygon points=\"";
-    for (const Point& v : vertices)
+    for (const Point &v : vertices)
         out << v.x << ',' << v.y << ' ';
     out << "\"/>";
     return out.str();

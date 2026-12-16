@@ -8,6 +8,8 @@ public:
     explicit Triangle(double side);
 
     std::string name() const override { return "triangle"; }
+    std::string sizeName() const override { return "side"; }
+    double size() const override { return this->side; }
     double area() const override;
 
     double boxWidth() const override { return this->side; }

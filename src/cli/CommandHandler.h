@@ -40,8 +40,8 @@ private:
     void setDistribute(const Args &args);
     void show(const Args &args);
     void calculate(const Args &args);
-    void save(const Args& args);
-    void draw(const Args& args);
+    void save(const Args &args);
+    void draw(const Args &args);
     void help(const Args &args);
     void quit(const Args &args);
 
