@@ -8,4 +8,5 @@ plant hexagon 30
 alternative off
 distribute on
 calculate
+save results.txt
 exit

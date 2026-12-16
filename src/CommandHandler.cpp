@@ -1,4 +1,5 @@
 #include "CommandHandler.h"
+#include "FileWriter.h"
 #include "InputParser.h"
 #include "Report.h"
 #include "ShapeFactory.h"
@@ -6,6 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <iomanip>
+#include <sstream>
 
 CommandHandler::CommandHandler(std::istream &in, std::ostream &out)
     : in(in), out(out)
@@ -17,6 +19,7 @@ CommandHandler::CommandHandler(std::istream &in, std::ostream &out)
         {"distribute", {1, "distribute <on|off>", "spread the plants to touch the borders (Fig. 4)"}},
         {"show", {0, "show", "print the current settings"}},
         {"calculate", {0, "calculate", "print count, centers and covered area"}},
+        {"save",        {1, "save <file>", "write the results to a text file"}},
         {"help", {0, "help", "list the commands"}},
         {"exit", {0, "exit", "quit the program"}},
     };
@@ -85,10 +88,14 @@ void CommandHandler::dispatch(const std::string &name, const Args &args)
         show(args);
     else if (name == "calculate")
         calculate(args);
+    else if (name == "save")
+        save(args);
     else if (name == "help")
         help(args);
     else if (name == "exit")
         quit(args);
+    else
+        throw std::logic_error("Command '" + name + "' has no method in dispatch().");
 }
 
 void CommandHandler::setGarden(const Args &args)
@@ -149,6 +156,15 @@ void CommandHandler::calculate(const Args &)
     printText(this->out, *this->garden, *this->shape, this->staggered, this->distribute, plan);
 }
 
+void CommandHandler::save(const Args& args)
+{
+    const PlantingPlan plan = makePlan();
+    std::ostringstream text;
+    printText(text, *this->garden, *this->shape, this->staggered, this->distribute, plan);
+    writeFile(args[0], text.str());
+    this->out << "Results saved to " << args[0] << ".\n";
+}
+
 void CommandHandler::help(const Args &)
 {
     for (const auto &entry : this->commands)
@@ -158,4 +174,5 @@ void CommandHandler::help(const Args &)
 void CommandHandler::quit(const Args &)
 {
     this->running = false;
+    this->out << "Bye.\n";
 }

@@ -21,6 +21,7 @@ add_library(garden_core
     src/InputParser.cpp
     src/Report.cpp
     src/CommandHandler.cpp
+    src/FileWriter.cpp
 )
 target_include_directories(garden_core PUBLIC src)
 

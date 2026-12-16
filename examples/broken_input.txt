@@ -28,4 +28,5 @@ garden 100 100
 plant hexagon 10
 alternative on
 calculate
+save /no/such/folder/out.txt
 show

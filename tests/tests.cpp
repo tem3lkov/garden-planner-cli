@@ -8,6 +8,7 @@
 #include "Triangle.h"
 
 #include "CommandHandler.h"
+#include "FileWriter.h"
 #include "InputParser.h"
 #include "ShapeFactory.h"
 
@@ -71,6 +72,14 @@ bool noCircleOverlap(double diameter, const PlantingPlan &plan)
                 return false;
         }
     return true;
+}
+
+std::string readFile(const std::string& path)
+{
+    std::ifstream file(path);
+    std::stringstream content;
+    content << file.rdbuf();
+    return content.str();
 }
 
 // One axis: how many plants fit and where they start
@@ -382,4 +391,39 @@ TEST_CASE("The main loop survives errors and stops at the end of the input")
     REQUIRE(out.str().find("Error: Size must be a number") != std::string::npos);
     REQUIRE(out.str().find("Error: Unknown command") != std::string::npos);
     REQUIRE(out.str().find("Number of plants: 4") != std::string::npos);
+}
+
+TEST_CASE("writeFile writes exactly the given text")
+{
+    writeFile("test_output.txt", "line 1\nline 2\n");
+    REQUIRE(readFile("test_output.txt") == "line 1\nline 2\n");
+
+    writeFile("test_output.txt", "new");
+    REQUIRE(readFile("test_output.txt") == "new");
+
+    std::remove("test_output.txt");
+}
+
+TEST_CASE("Writing to a folder that does not exist fails")
+{
+    REQUIRE_THROWS(writeFile("no_such_dir/xyz/result.txt", "data"));
+}
+
+TEST_CASE("save writes the same text as calculate")
+{
+    std::istringstream in;
+    std::ostringstream out;
+    CommandHandler h(in, out);
+
+    h.execute("garden 380 250");
+    h.execute("plant circle 76");
+
+    out.str("");
+    h.execute("calculate");
+    const std::string onScreen = out.str();
+
+    h.execute("save test_results.txt");
+    REQUIRE(readFile("test_results.txt") == onScreen);
+
+    std::remove("test_results.txt");
 }
