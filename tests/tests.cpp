@@ -7,8 +7,14 @@
 #include "Planner.h"
 #include "Triangle.h"
 
+#include "CommandHandler.h"
+#include "InputParser.h"
+#include "ShapeFactory.h"
+
 #include <cmath>
 #include <vector>
+#include <sstream>
+#include <string>
 
 // Small tolerance for rounding errors with decimals
 const double EPS = 1e-7;
@@ -289,4 +295,91 @@ TEST_CASE("Even distribution never loses plants")
         REQUIRE(Planner::plan(g, t, false, true).centers.size() == Planner::plan(g, t).centers.size());
         REQUIRE(allInside(g, t, Planner::plan(g, t, false, true)));
     }
+}
+
+TEST_CASE("Parsing user input")
+{
+    REQUIRE(parseNumber("12.5", "x") == Approx(12.5));
+    REQUIRE(parseNumber("1e2", "x") == Approx(100));
+    REQUIRE(parseNumber(".5", "x") == Approx(0.5));
+    REQUIRE(parseNumber("+5", "x") == Approx(5));
+    REQUIRE(parseNumber("-0", "x") == Approx(0));
+
+    REQUIRE_THROWS(parseNumber("12abc", "x"));
+    REQUIRE_THROWS(parseNumber("12,5", "x"));
+    REQUIRE_THROWS(parseNumber("", "x"));
+    REQUIRE_THROWS(parseNumber("abc", "x"));
+    REQUIRE_THROWS(parseNumber("nan", "x"));
+    REQUIRE_THROWS(parseNumber("inf", "x"));
+    REQUIRE_THROWS(parseNumber("infinity", "x"));
+    REQUIRE_THROWS(parseNumber("1e999", "x"));
+    REQUIRE_THROWS(parseNumber("1e", "x"));
+    REQUIRE_THROWS(parseNumber("1-2", "x"));
+    REQUIRE_THROWS(parseNumber("--5", "x"));
+    REQUIRE_THROWS(parseNumber("-", "x"));
+
+    REQUIRE(parseOnOff("on"));
+    REQUIRE_FALSE(parseOnOff("off"));
+    REQUIRE_THROWS(parseOnOff("yes"));
+
+    REQUIRE(tokenize("  garden \t 10   20 ").size() == 3);
+    REQUIRE(tokenize("garden 10 20\r").size() == 3);
+    REQUIRE(shorten(std::string(1000, 'x')).size() < 40);
+    REQUIRE_THROWS(makeShape("square", 10));
+}
+
+TEST_CASE("A failed command does not change the settings")
+{
+    std::istringstream in;
+    std::ostringstream out;
+    CommandHandler h(in, out);
+
+    h.execute("garden 100 80");
+    h.execute("plant circle 20");
+
+    REQUIRE_THROWS(h.execute("garden 50 abc"));   // bad number
+    REQUIRE_THROWS(h.execute("garden -5 10"));    // invalid size
+    REQUIRE_THROWS(h.execute("plant square 10")); // unknown shape
+    REQUIRE_THROWS(h.execute("plant circle 0"));  // invalid size
+    REQUIRE_THROWS(h.execute("garden 10"));       // wrong number of arguments
+    REQUIRE_THROWS(h.execute("fly"));             // unknown command
+    REQUIRE_THROWS(h.execute("alternative maybe"));
+
+    out.str("");
+    h.execute("calculate");
+    REQUIRE(out.str().find("Garden: 100.00 x 80.00") != std::string::npos);
+    REQUIRE(out.str().find("Number of plants: 20") != std::string::npos);
+
+    // Alternative + hexagon is rejected, the settings stay usable.
+    h.execute("plant hexagon 10");
+    h.execute("alternative on");
+    REQUIRE_THROWS(h.execute("calculate"));
+    h.execute("alternative off");
+    REQUIRE_NOTHROW(h.execute("calculate"));
+}
+
+TEST_CASE("Commands before the garden and the plant are set")
+{
+    std::istringstream in;
+    std::ostringstream out;
+    CommandHandler h(in, out);
+
+    REQUIRE_THROWS(h.execute("calculate"));
+    h.execute("garden 10 10");
+    REQUIRE_THROWS(h.execute("calculate"));
+    REQUIRE_NOTHROW(h.execute(""));
+    REQUIRE_NOTHROW(h.execute("# comment"));
+}
+
+TEST_CASE("The main loop survives errors and stops at the end of the input")
+{
+    std::istringstream in("garden 100 100\nplant circle abc\nplant circle 50\nnonsense\ncalculate\n");
+    std::ostringstream out;
+    CommandHandler h(in, out);
+
+    h.run();
+
+    REQUIRE(out.str().find("Error: Size must be a number") != std::string::npos);
+    REQUIRE(out.str().find("Error: Unknown command") != std::string::npos);
+    REQUIRE(out.str().find("Number of plants: 4") != std::string::npos);
 }

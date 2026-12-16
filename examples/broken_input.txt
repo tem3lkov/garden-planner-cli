@@ -1,0 +1,31 @@
+# Every line below is wrong on purpose - the program must survive all of them.
+calculate
+garden
+garden 10
+garden abc 10
+garden 10 20 30
+garden -5 10
+garden 0 10
+garden nan 10
+garden inf 10
+garden 1e999 10
+garden 12,5 10
+garden 1e308 1e308
+garden 0.01 10
+plant square 10
+plant circle
+plant circle -1
+plant circle 12abc
+plant circle 1e-300
+alternative yes
+distribute 1
+GARDEN 10 10
+fly away
+garden 1e6 1e6
+plant circle 0.5
+calculate
+garden 100 100
+plant hexagon 10
+alternative on
+calculate
+show

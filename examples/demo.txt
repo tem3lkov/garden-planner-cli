@@ -1,0 +1,11 @@
+# Example script: garden < examples/demo.txt
+garden 380 250
+plant circle 76
+calculate
+alternative on
+calculate
+plant hexagon 30
+alternative off
+distribute on
+calculate
+exit
