@@ -132,6 +132,14 @@ TEST_CASE("Staggered circles")
     REQUIRE(Planner::plan(Garden(380, 250), Circle(76), true).centers.size() == 14);
 }
 
+TEST_CASE("Staggered circles in a very narrow garden")
+{
+    // 70 < 1.5 * 50, so a moved row has no room: normal rows, nothing lost.
+    const PlantingPlan plan = Planner::plan(Garden(70, 200), Circle(50), true);
+    REQUIRE(plan.centers.size() == 4);
+    REQUIRE(noCircleOverlap(50, plan));
+}
+
 TEST_CASE("Staggered arrangement is only for circles")
 {
     const Garden g(100, 100);

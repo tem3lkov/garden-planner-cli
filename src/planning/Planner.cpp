@@ -88,25 +88,28 @@ std::vector<Point> Planner::gridLayout(const Garden& garden, const Shape& shape,
 
 // Alternative arrangement for circles, every odd row is moved
 // right by r, so its circles drop into the gaps of the row below.
-// With 'distribute' only the rows are spread (top to bottom). Inside a row the
+// With 'distribute' only the rows are spread (bottom to top). Inside a row the
 // circles stay d apart, otherwise they would not sit exactly over the gaps below.
 std::vector<Point> Planner::staggeredLayout(const Garden& garden, double d, bool distribute)
 {
     const double r = d / 2.0;
-    const double rowStep = d * std::sqrt(3.0) / 2.0; // rows sink into each other, so less than d
-
-    const std::vector<double> rowBottoms = positions(garden.getHeight(), d, rowStep, distribute);
 
     // The odd row starts r later, so it may fit one circle less.
     const std::size_t evenRowCount = fitCount(garden.getWidth(), d, d);
     const std::size_t oddRowCount = fitCount(garden.getWidth() - r, d, d);
+
+    // Garden narrower than 1.5 d: a moved row would stay empty, so keep normal rows.
+    const bool canShift = oddRowCount > 0;
+    const double rowStep = canShift ? d * std::sqrt(3.0) / 2.0 : d; // rows sink into each other, so less than d
+
+    const std::vector<double> rowBottoms = positions(garden.getHeight(), d, rowStep, distribute);
     checkLimit(static_cast<double>(rowBottoms.size()) * static_cast<double>(evenRowCount));
 
     std::vector<Point> centers;
     centers.reserve(rowBottoms.size() * evenRowCount);
 
     for (std::size_t row = 0; row < rowBottoms.size(); row++) {
-        const bool isOddRow = (row % 2 == 1);
+        const bool isOddRow = canShift && row % 2 == 1;
         const std::size_t count = isOddRow ? oddRowCount : evenRowCount;
         const double firstCenterX = isOddRow ? d : r; // r + r = d for an odd row
         const double centerY = rowBottoms[row] + r;
