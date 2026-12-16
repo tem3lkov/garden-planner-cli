@@ -16,7 +16,7 @@ double Circle::area() const
     return PI * r * r;
 }
 
-// Centre = (r, r).
+// Center = (r, r).
 // Why: the box is d x d and the circle is symmetric.
 Point Circle::centerInBox() const
 {
@@ -28,6 +28,7 @@ Point Circle::centerInBox() const
 std::string Circle::toSvg(Point center) const
 {
     std::ostringstream out;
+    out.precision(10); // the default 6 digits round big coordinates
     out << "<circle cx=\"" << center.x << "\" cy=\"" << center.y
         << "\" r=\"" << this->diameter / 2.0 << "\"/>";
     return out.str();

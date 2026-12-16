@@ -24,6 +24,7 @@ void printSvg(std::ostream &out, const Garden &garden, const Shape &shape,
 {
     const double w = garden.getWidth();
     const double h = garden.getHeight();
+    out.precision(10); // the default 6 digits round big coordinates
 
     out << "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " << w << ' ' << h
         << "\" width=\"800\">\n"
@@ -31,7 +32,7 @@ void printSvg(std::ostream &out, const Garden &garden, const Shape &shape,
         << "<g transform=\"translate(0," << h << ") scale(1,-1)\">\n"
         << "<rect x=\"0\" y=\"0\" width=\"" << w << "\" height=\"" << h
         << "\" fill=\"#3cb043\"/>\n"
-        << "<g fill=\"#2e6b30\" stroke=\"#1b3d1c\" stroke-width=\"" << (w + h) / 1000.0 << "\">\n";
+        << "<g fill=\"#2e6b30\" stroke=\"#1b3d1c\" stroke-width=\"" << shape.boxWidth() / 30.0 << "\">\n";
 
     for (const Point &c : plan.centers)
         out << shape.toSvg(c) << '\n';

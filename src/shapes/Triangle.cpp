@@ -22,7 +22,7 @@ double Triangle::boxHeight() const
     return std::sqrt(3.0) / 2.0 * this->side;
 }
 
-// Centre = (a / 2, h / 3).
+// Center = (a / 2, h / 3).
 // Why: the medians cross at h / 3 above the base, not in the middle.
 Point Triangle::centerInBox() const
 {
@@ -35,6 +35,7 @@ std::string Triangle::toSvg(Point c) const
     const double baseY = c.y - h / 3.0;
 
     std::ostringstream out;
+    out.precision(10); // the default 6 digits round big coordinates
     out << "<polygon points=\""
         << c.x - this->side / 2 << ',' << baseY << ' '
         << c.x + this->side / 2 << ',' << baseY << ' '

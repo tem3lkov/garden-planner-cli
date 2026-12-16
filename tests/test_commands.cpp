@@ -154,3 +154,19 @@ TEST_CASE("draw writes an SVG picture with one shape per plant")
     std::remove("test_circles.svg");
     std::remove("test_hexagons.svg");
 }
+
+TEST_CASE("draw keeps exact numbers in a very long garden")
+{
+    std::istringstream in;
+    std::ostringstream out;
+    CommandHandler h(in, out);
+
+    h.execute("garden 1000000 50");
+    h.execute("plant circle 7.3");
+    h.execute("draw test_long.svg");
+    const std::string svg = readFile("test_long.svg");
+    REQUIRE(svg.find("e+") == std::string::npos); // no 1e+06
+    REQUIRE(svg.find("viewBox=\"0 0 1000000 50\"") != std::string::npos);
+
+    std::remove("test_long.svg");
+}

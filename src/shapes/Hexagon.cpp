@@ -30,7 +30,7 @@ double Hexagon::boxHeight() const
     return std::sqrt(3.0) * this->side;
 }
 
-// Centre = (width / 2, height / 2).
+// Center = (width / 2, height / 2).
 // Why: the hexagon is symmetric.
 Point Hexagon::centerInBox() const
 {
@@ -47,6 +47,7 @@ std::string Hexagon::toSvg(Point c) const
     };
 
     std::ostringstream out;
+    out.precision(10); // the default 6 digits round big coordinates
     out << "<polygon points=\"";
     for (const Point& v : vertices)
         out << v.x << ',' << v.y << ' ';
